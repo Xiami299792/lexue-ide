@@ -78,9 +78,9 @@
 
 认不出题面格式时，栏里会直接写「没认出题面的输入格式」，不会假装生成。
 
-## 设计对齐：每个数值都能追到洛谷
+## 设计对齐
 
-配色和排版不是照截图估的，是从洛谷前端样式表里抠出来的（`fecdn.luogu.com.cn/columba/loader.*.css`）：
+**版面**取自洛谷前端样式表（`fecdn.luogu.com.cn/columba/loader.*.css`）：
 
 | 项目 | 取值 | 洛谷原始定义 |
 | --- | --- | --- |
@@ -89,20 +89,25 @@
 | 三级文字 | `#8c8c8c` | `--lcolor--text-3: 140, 140, 140` |
 | 分割线 | `#f0f0f0` | `--lcolor--border-2 / --lcolor--fill-2: 240, 240, 240` |
 | 代码底色 | `#fafafa` | `code[class*=language-] { background:#fafafa }` |
-| 代码正文 | `#383a42` | `code[class*=language-] { color:#383a42 }` |
-| 关键字 | `#a626a4` | `.token.keyword` |
-| 字符串 | `#50a14f` | `.token.string` |
-| 数字/常量 | `#b76b01` | `.token.number` |
-| 函数调用 | `#4078f2` | `.token.function` |
-| 注释 | `#a0a1a7` | `.token.comment` |
-| 代码字体 | `Fira Code, Fira Mono, Menlo, Consolas, DejaVu Sans Mono` | 同上规则的 `font-family` |
+| 代码字体 | `Fira Code, Fira Mono, Menlo, Consolas` | 同上规则的 `font-family` |
 | 控件圆角 | 4px（卡片 6px） | 样式表里 `border-radius` 出现最多的是 3px / 4px / 6px |
 
-> 洛谷的代码高亮主题是 **Atom One Light**（同一份 CSS 里还有 One Dark 的一套值）。
-> 洛谷 IDE 自己的 CodeMirror 主题是在 JS 里用 `HighlightStyle` 定义的，CSS 里取不到，
-> 所以这里以**洛谷代码块主题**为准——那是它对外可见、可验证的配色语言。
+**语法着色**取自 VS Code 的 **Light+**，比 One Light 分得更细：
 
-改配色只需要动 `content.js` 里 `.ide` 开头那段 CSS 变量。
+| Token | 颜色 | 例子 |
+| --- | --- | --- |
+| 控制流关键字 | `#af00db` 紫 | `if` `for` `while` `return` `break` |
+| 其他关键字 / 内建类型 | `#0000ff` 蓝 | `int` `const` `struct` `void` |
+| 全大写宏 | `#0070c1` 深青 | `MAXN` `INF` |
+| 函数调用 | `#795e26` 褐金 | `main(` `printf(` |
+| 字符串 / 字符常量 | `#a31515` 暗红 | `"abc"` `'x'` |
+| 转义序列 | `#ee0000` 亮红 | `\n` `\"` |
+| 数字 | `#098658` 绿 | `123` `4.5` |
+| 注释 | `#008000` 绿（斜体） | `// …` `/* … */` |
+| 预处理指令 | `#808080` 灰 | `#include` `#define` |
+| 头文件名 | `#a31515` 暗红 | `<stdio.h>` |
+
+改配色只需要动 `content.js` 里 `.kw-ctrl` 到 `.pp .hdr` 那几行。
 
 ---
 
@@ -159,8 +164,8 @@ cd judge0 && docker compose up -d
 
 ```bash
 npm install          # 只装 jsdom，测试用
-npm run test:offline # 102 项，不联网，几秒跑完
-npm test             # 111 项，多一组真实调用编译后端的 e2e
+npm run test:offline # 115 项，不联网，几秒跑完
+npm test             # 124 项，多一组真实调用编译后端的 e2e
 ```
 
 | 文件 | 项数 | 测什么 |

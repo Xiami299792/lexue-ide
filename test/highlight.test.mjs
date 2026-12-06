@@ -32,18 +32,51 @@ console.log('\n[1] 转义：不能把代码里的 < > 当标签');
   check('没有裸露的 <stdio.h>', !html.includes('<stdio.h>'), html);
 }
 
-console.log('\n[2] 关键字着色');
+console.log('\n[2] 关键字着色（VS 风格：类型蓝、控制流紫）');
 {
   const html = highlight('int main() { return 0; }');
-  check('int 被包成 kw', /<span class="kw">int<\/span>/.test(html), html);
-  check('return 被包成 kw', /<span class="kw">return<\/span>/.test(html), html);
-  check('main 不当成关键字', !/<span class="kw">main<\/span>/.test(html), html);
+  check('int 被包成 kw（蓝）', /<span class="kw">int<\/span>/.test(html), html);
+  check('return 被包成 kw-ctrl（紫）', /<span class="kw-ctrl">return<\/span>/.test(html), html);
+  check('return 不再算普通关键字', !/<span class="kw">return<\/span>/.test(html), html);
+  check('main 是函数调用', /<span class="fn">main<\/span>/.test(html), html);
+}
+
+console.log('\n[2b] 控制流与类型分开');
+{
+  const html = highlight('for (int i = 0; i < n; i++) if (a) break;');
+  check('for 是 kw-ctrl', /<span class="kw-ctrl">for<\/span>/.test(html), html);
+  check('if 是 kw-ctrl', /<span class="kw-ctrl">if<\/span>/.test(html), html);
+  check('break 是 kw-ctrl', /<span class="kw-ctrl">break<\/span>/.test(html), html);
+  check('int 是 kw', /<span class="kw">int<\/span>/.test(html), html);
+}
+
+console.log('\n[2c] 全大写宏单独一种颜色');
+{
+  const html = highlight('int a[MAXN];\nprintf("%d", INF);');
+  check('MAXN 是 macro', /<span class="macro">MAXN<\/span>/.test(html), html);
+  check('INF 是 macro', /<span class="macro">INF<\/span>/.test(html), html);
 }
 
 console.log('\n[3] 预处理指令不能把后面的代码全吃掉');
 {
   const html = highlight('#include <stdio.h>\nint main(){}');
   check('第二行的 int 仍然是关键字', /<span class="kw">int<\/span>/.test(html), html);
+  check('#include 是 pp', /<span class="pp">#include/.test(html), html);
+  check('头文件名单独上色', /<span class="hdr">&lt;stdio\.h&gt;<\/span>/.test(html), html);
+}
+
+console.log('\n[3b] 字符串里的转义序列单独上色');
+{
+  const html = highlight('printf("a\\nb");');
+  check('字符串整体是 str', /<span class="str">/.test(html), html);
+  check('\\n 是 esc', /<span class="esc">\\n<\/span>/.test(html), html);
+  check('转义在字符串内部', /<span class="str">.*<span class="esc">/s.test(html), html);
+}
+
+console.log('\n[3c] 字符常量也算字符串色');
+{
+  const html = highlight("char c = 'x';");
+  check("'x' 被包成 str", /<span class="str">'x'<\/span>/.test(html), html);
 }
 
 console.log('\n[4] 字符串里的关键字不该被着色');
@@ -102,7 +135,7 @@ int main(void) {
   check('没有未转义的独立 <', !/<(?!\/?span)/.test(html), html.slice(0, 200));
 }
 
-console.log('\n[9] 函数调用着色（对齐洛谷 One Light 的 .token.function）');
+console.log('\n[9] 函数调用着色');
 {
   const html = highlight('printf("%d", x);');
   check('printf 着成 fn', html.includes('<span class="fn">printf</span>'), html);
@@ -113,7 +146,7 @@ console.log('\n[9] 函数调用着色（对齐洛谷 One Light 的 .token.functi
 
   const kwCall = highlight('if (x) return 0;');
   check('if 后面跟括号也不会误判成 fn', !kwCall.includes('<span class="fn">if</span>'), kwCall);
-  check('if 保持 kw', kwCall.includes('<span class="kw">if</span>'), kwCall);
+  check('if 是控制流色', kwCall.includes('<span class="kw-ctrl">if</span>'), kwCall);
 }
 
 console.log(`\n结果：${pass} 通过 / ${fail} 失败\n`);

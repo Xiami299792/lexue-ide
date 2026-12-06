@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "乐学 · 本地自测",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "乐学编程题页面双栏 IDE：本地编译比对全部测试用例、一键提交评测，并按题面随机生成测试数据。",
   "permissions": [
     "storage"

@@ -346,20 +346,55 @@
       .replace(/>/g, '&gt;');
   }
 
-  const KW_LIST =
-    'auto|break|case|char|const|continue|default|do|double|else|enum|extern|float|for|goto|if|inline|int|long|register|restrict|return|short|signed|sizeof|static|struct|switch|typedef|union|unsigned|void|volatile|while|bool|class|namespace|using|template|typename|public|private|protected|virtual|new|delete|nullptr|constexpr|true|false|NULL|include|define|ifdef|ifndef|endif';
+  /* ---- 着色分类：参考 VS Code Light+ ---- */
 
-  // 关键字优先，其次才是「后面跟括号的标识符」= 函数调用
-  const PLAIN_RE = new RegExp(`\\b(${KW_LIST})\\b|\\b([A-Za-z_]\\w*)(?=\\s*\\()`, 'g');
+  // 控制流：VS 里是紫色 #AF00DB
+  const KW_CTRL = 'if|else|for|while|do|switch|case|default|break|continue|return|goto|sizeof';
 
-  // 注释 / 字符串 / 预处理指令 / 数字：先整体切出来，避免互相污染
+  // 其余关键字（含内建类型）：VS 里是蓝色 #0000FF
+  const KW_OTHER =
+    'auto|char|const|double|enum|extern|float|inline|int|long|register|restrict|short|signed|static|struct|typedef|union|unsigned|void|volatile|bool|true|false|NULL|class|namespace|using|template|typename|public|private|protected|virtual|new|delete|nullptr|constexpr';
+
+  // 顺序要紧：控制流 → 关键字 → 全大写宏 → 函数调用
+  const PLAIN_RE = new RegExp(
+    `\\b(${KW_CTRL})\\b|\\b(${KW_OTHER})\\b|\\b([A-Z][A-Z0-9_]{2,})\\b|\\b([A-Za-z_]\\w*)(?=\\s*\\()`,
+    'g'
+  );
+
+  // 注释 / 字符串 / 字符常量 / 预处理指令 / 数字
   const TOKEN_RE =
-    /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#[^\n]*)|(\b\d+(?:\.\d+)?\b)/gm;
+    /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])*')|(^[ \t]*#[ \t]*[A-Za-z]+[^\n]*)|(\b\d+(?:\.\d+)?[fFlLuU]*\b)/gm;
 
   function paintPlain(seg) {
-    return escapeHTML(seg).replace(PLAIN_RE, (m, kw, fn) =>
-      kw ? `<span class="kw">${m}</span>` : `<span class="fn">${fn}</span>`
-    );
+    return escapeHTML(seg).replace(PLAIN_RE, (m, ctrl, kw, macro, fn) => {
+      if (ctrl) return `<span class="kw-ctrl">${m}</span>`;
+      if (kw) return `<span class="kw">${m}</span>`;
+      if (macro) return `<span class="macro">${m}</span>`;
+      return `<span class="fn">${fn}</span>`;
+    });
+  }
+
+  // 字符串/字符常量：转义序列单独上色（VS 里是红色 #EE0000）
+  function paintQuoted(raw) {
+    let out = '';
+    let last = 0;
+    const re = /\\./g;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+      out += escapeHTML(raw.slice(last, m.index));
+      out += `<span class="esc">${escapeHTML(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    out += escapeHTML(raw.slice(last));
+    return `<span class="str">${out}</span>`;
+  }
+
+  // 预处理指令：指令名灰、尖括号/引号里的头文件名红
+  function paintPP(raw) {
+    const m = raw.match(/^([ \t]*#[ \t]*[A-Za-z]+)([\s\S]*)$/);
+    if (!m) return `<span class="pp">${escapeHTML(raw)}</span>`;
+    const rest = escapeHTML(m[2]).replace(/(&lt;[^&\n]*?&gt;|"[^"\n]*")/g, '<span class="hdr">$1</span>');
+    return `<span class="pp">${escapeHTML(m[1])}${rest}</span>`;
   }
 
   function highlight(src) {
@@ -370,8 +405,12 @@
 
     while ((m = TOKEN_RE.exec(src)) !== null) {
       if (m.index > last) out += paintPlain(src.slice(last, m.index));
-      const cls = m[1] ? 'cm' : m[2] ? 'str' : m[3] ? 'pp' : 'num';
-      out += `<span class="${cls}">${escapeHTML(m[0])}</span>`;
+
+      if (m[1]) out += `<span class="cm">${escapeHTML(m[1])}</span>`;
+      else if (m[2] || m[3]) out += paintQuoted(m[0]);
+      else if (m[4]) out += paintPP(m[4]);
+      else out += `<span class="num">${escapeHTML(m[0])}</span>`;
+
       last = m.index + m[0].length;
       if (m[0].length === 0) TOKEN_RE.lastIndex += 1;
     }
@@ -801,12 +840,17 @@ select.lang:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(52,152
 .code::placeholder { color: #bfbfbf; -webkit-text-fill-color: #bfbfbf; }
 
 /* Atom One Light */
-.kw { color: #a626a4; }
-.pp { color: #a626a4; }
-.str { color: #50a14f; }
-.num { color: #b76b01; }
-.fn { color: #4078f2; }
-.cm { color: #a0a1a7; font-style: italic; }
+/* 语法着色：VS Code Light+ */
+.kw-ctrl { color: #af00db; }              /* if / for / return … */
+.kw { color: #0000ff; }                   /* int / const / struct … */
+.macro { color: #0070c1; }                /* MAXN 这类全大写宏 */
+.fn { color: #795e26; }                   /* 函数调用 */
+.str { color: #a31515; }                  /* 字符串、字符常量 */
+.str .esc { color: #ee0000; }             /* \n 这类转义 */
+.num { color: #098658; }
+.cm { color: #008000; font-style: italic; }
+.pp { color: #808080; }                   /* #include 等指令 */
+.pp .hdr { color: #a31515; }              /* <stdio.h> */
 
 /* ---------- 结果区 ---------- */
 .io {
