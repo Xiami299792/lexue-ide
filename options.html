@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>乐学 · 本地自测 — 设置</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 32px; background: #0d1117; color: #e6edf3;
+    font: 14px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .wrap { max-width: 700px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: #8b949e; font-size: 13px; margin-bottom: 24px; }
+  fieldset {
+    border: 1px solid #30363d; border-radius: 10px; padding: 16px 18px 18px; margin: 0 0 20px;
+  }
+  legend { padding: 0 6px; color: #58a6ff; font-size: 13px; font-weight: 600; }
+  label { display: block; font-size: 13px; color: #c9d1d9; margin: 0 0 6px; }
+  .hint { color: #8b949e; font-size: 12px; margin-top: 8px; line-height: 1.7; }
+  select, input[type="text"] {
+    width: 100%; padding: 8px 10px; background: #0d1117; color: #e6edf3;
+    border: 1px solid #30363d; border-radius: 6px; font: 13px ui-monospace, Consolas, monospace;
+  }
+  select { font-family: inherit; }
+  input[type="text"] { margin-top: 4px; }
+  select:focus, input[type="text"]:focus { outline: 0; border-color: #58a6ff; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; padding: 7px 14px; border-radius: 6px; font-size: 13px;
+    border: 1px solid #30363d; background: #21262d; color: #c9d1d9;
+  }
+  button:hover { background: #30363d; }
+  button.primary { background: #238636; border-color: #2ea043; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #2ea043; }
+  #msg { font-size: 13px; margin-top: 12px; min-height: 20px; }
+  #msg.ok { color: #3fb950; }
+  #msg.err { color: #f85149; }
+  #diag { margin-top: 12px; font-size: 12px; }
+  #diag div { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid #161b22; }
+  #diag .n { width: 80px; flex: none; color: #c9d1d9; }
+  #diag .ok { color: #3fb950; }
+  #diag .no { color: #f85149; }
+  code { background: #161b22; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>乐学 · 本地自测</h1>
+  <div class="sub">在编程题页面内编译运行、自动比对全部公开测试用例，全部通过再去提交。</div>
+
+  <fieldset>
+    <legend>编译后端</legend>
+    <label for="provider">用哪个后端</label>
+    <select id="provider">
+      <option value="auto">自动（按 paiza → wandbox → judge0 依次尝试）</option>
+      <option value="paiza">paiza.io（最快，实测约 1 秒）</option>
+      <option value="wandbox">Wandbox（稳，实测约 6 秒）</option>
+      <option value="judge0">自建 Judge0（可指定地址）</option>
+    </select>
+
+    <div id="endpointBox" class="hidden" style="margin-top:14px">
+      <label for="endpoint">Judge0 地址</label>
+      <input type="text" id="endpoint" placeholder="http://你的IP:2358" spellcheck="false" />
+      <div class="hint">
+        自己用 Docker 起一个最快：<code>docker compose up -d</code> 后填 <code>http://IP:2358</code>。
+        也可以填 <code>https://ce.judge0.com</code>，但它的提交接口目前经常 502，不建议。
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="save">保存</button>
+      <button id="diagBtn">诊断三个后端</button>
+    </div>
+    <div id="msg"></div>
+    <div id="diag"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>怎么用</legend>
+    <div class="hint" style="line-height:1.95;margin:0">
+      1. 打开任意一道编程题（<code>/mod/programming/view.php?id=…</code>）<br>
+      2. 右下角出现「本地自测」面板，粘贴你的代码<br>
+      3. 点「运行全部」，扩展会把页面上公开的<b>所有</b>测试用例跑一遍并逐条比对<br>
+      4. 全部通过 → 点「去提交页」，再到乐学提交<br>
+      <br>
+      快捷键：<code>Ctrl/⌘ + Enter</code> 运行 · <code>Tab</code> 缩进 · <code>Shift+Tab</code> 反缩进<br>
+      代码按题目自动保存，切页面回来不会丢。<br>
+      支持 C / C++ / Python 3 / Java。
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>它不做什么</legend>
+    <div class="hint" style="line-height:1.9;margin:0">
+      不会点乐学页面上的任何按钮，不会自动提交，不读取也不使用 <code>sesskey</code>。<br>
+      它只是把"提交一次、等一次结果"换成"本地随手跑"，判断和提交都由你自己做。
+    </div>
+  </fieldset>
+</div>
+<script src="options.js"></script>
+</body>
+</html>

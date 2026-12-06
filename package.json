@@ -1,0 +1,15 @@
+{
+  "name": "lexue-ide",
+  "version": "0.9.1",
+  "private": true,
+  "description": "乐学（lexue.bit.edu.cn）编程题双栏 IDE：本地编译、自动比对测试用例、一键提交评测",
+  "keywords": ["moodle", "chrome-extension", "ide", "online-judge"],
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/parse.test.mjs && node test/cases.test.mjs && node test/highlight.test.mjs && node test/editor.test.mjs && node test/submit.test.mjs && node test/random.test.mjs && node test/e2e.test.mjs",
+    "test:offline": "node test/parse.test.mjs && node test/cases.test.mjs && node test/highlight.test.mjs && node test/editor.test.mjs && node test/submit.test.mjs && node test/random.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
